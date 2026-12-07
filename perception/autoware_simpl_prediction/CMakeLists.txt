@@ -10,9 +10,12 @@ find_package(autoware_cmake REQUIRED)
 autoware_package()
 
 # --- find CUDA/TensorRT dependencies ---
-find_package(CUDA)
-find_package(CUDAToolkit)
-find_package(TENSORRT)
+option(AUTOWARE_HIP "Build with HIP and MIGraphX for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
+    find_package(CUDA)
+    find_package(CUDAToolkit)
+    find_package(TENSORRT)
+endif()
 
 # --- check CUDA tools and TensorRT version ---
 if(CUDAToolkit_FOUND AND TENSORRT_FOUND)
@@ -31,9 +34,28 @@ else()
     message(WARNING "CUDA and TensorRT libraries are not found.")
 endif()
 
+# cspell: ignore migraphx, rocm
+# --- check HIP (AMD GPUs, with autoware_tensorrt_common built on MIGraphX) ---
+set(HIP_AVAIL FALSE)
+if(NOT CUDA_FOUND AND NOT CUDAToolkit_FOUND)
+    if(autoware_tensorrt_common_BACKEND STREQUAL "migraphx")
+        set(HIP_AVAIL TRUE)
+        # hipError_t is [[nodiscard]]; the sources ignore some results on purpose, as on CUDA.
+        add_compile_options(-Wno-error=unused-result)
+        if(AUTOWARE_HIP)
+            message(STATUS "AUTOWARE_HIP is ON, building ${PROJECT_NAME} with HIP and MIGraphX")
+        else()
+            message(STATUS "cuda is not found, building ${PROJECT_NAME} with HIP and MIGraphX")
+        endif()
+    elseif(AUTOWARE_HIP)
+        message(FATAL_ERROR "AUTOWARE_HIP is ON, but the MIGraphX build of autoware_tensorrt_common "
+        "is not found. Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
+    endif()
+endif()
+
 # --- link targets ---
 file(GLOB_RECURSE SIMPL_SOURCES src/*.cpp)
-if(NOT (CUDA_AVAILABLE AND TENSORRT_AVAILABLE))
+if(NOT (CUDA_AVAILABLE AND TENSORRT_AVAILABLE) AND NOT HIP_AVAIL)
     list(FILTER SIMPL_SOURCES EXCLUDE REGEX "src/trt_simpl.cpp")
     list(FILTER SIMPL_SOURCES EXCLUDE REGEX "src/simpl_node.cpp")
 endif()
@@ -46,7 +68,7 @@ target_include_directories(
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include/${PROJECT_NAME}>)
 
-if(CUDA_AVAILABLE AND TENSORRT_AVAILABLE)
+if((CUDA_AVAILABLE AND TENSORRT_AVAILABLE) OR HIP_AVAIL)
     target_include_directories(
         ${PROJECT_NAME}
         PUBLIC
