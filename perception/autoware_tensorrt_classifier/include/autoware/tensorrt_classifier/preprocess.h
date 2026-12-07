@@ -15,11 +15,7 @@
 #ifndef AUTOWARE__TENSORRT_CLASSIFIER__PREPROCESS_H_
 #define AUTOWARE__TENSORRT_CLASSIFIER__PREPROCESS_H_
 
-#include <cublas_v2.h>
-#include <cuda.h>
-#include <cuda_runtime.h>
-#include <cuda_runtime_api.h>
-#include <curand.h>
+#include "autoware/tensorrt_classifier/cuda_runtime_compat.hpp"
 
 typedef struct _roi
 {

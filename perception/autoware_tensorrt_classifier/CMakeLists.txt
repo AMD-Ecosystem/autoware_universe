@@ -9,11 +9,33 @@ autoware_package()
 # TODO(amadeuszsz): Remove -Wno-deprecated-declarations once removing implicit quantization
 add_compile_options(-Wno-deprecated-declarations)
 
-find_package(CUDA)
-find_package(TENSORRT)
+option(AUTOWARE_HIP "Build with HIP and MIGraphX for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
+  find_package(CUDA)
+  find_package(TENSORRT)
+endif()
 find_package(OpenCV REQUIRED)
 
-if(NOT (${CUDA_FOUND} AND ${TENSORRT_FOUND}))
+# cspell: ignore migraphx, rocm
+if(NOT CUDA_FOUND)
+  find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
+  if(hip_FOUND AND autoware_tensorrt_common_BACKEND STREQUAL "migraphx")
+    if(AUTOWARE_HIP)
+      message(STATUS "AUTOWARE_HIP is ON, building ${PROJECT_NAME} with HIP ${hip_VERSION} and MIGraphX")
+    else()
+      message(STATUS "cuda is not found, building ${PROJECT_NAME} with HIP ${hip_VERSION} and MIGraphX")
+    endif()
+    enable_language(HIP)
+    set(USE_HIP TRUE)
+    # hipError_t is [[nodiscard]]; the sources ignore some results on purpose, as on CUDA.
+    add_compile_options(-Wno-error=unused-result)
+  elseif(AUTOWARE_HIP)
+    message(FATAL_ERROR "AUTOWARE_HIP is ON, but HIP or the MIGraphX build of "
+      "autoware_tensorrt_common is not found. Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
+  endif()
+endif()
+
+if(NOT USE_HIP AND NOT (CUDA_FOUND AND TENSORRT_FOUND))
   message(WARNING "cuda, tensorrt libraries are not found")
   return()
 endif()
@@ -43,10 +65,20 @@ ament_target_dependencies(${PROJECT_NAME}
     list(APPEND CUDA_NVCC_FLAGS "-gencode arch=compute_89,code=compute_89")
   endif()
 
-cuda_add_library(${PROJECT_NAME}_gpu_preprocess
-  SHARED
-  src/preprocess.cu
-)
+if(USE_HIP)
+  set_source_files_properties(src/preprocess.cu PROPERTIES LANGUAGE HIP)
+  add_library(${PROJECT_NAME}_gpu_preprocess SHARED
+    src/preprocess.cu
+  )
+  target_link_libraries(${PROJECT_NAME}_gpu_preprocess hip::host)
+  # nvcc never saw the -Werror that autoware_package() adds; keep the kernels' warnings as warnings.
+  set_target_properties(${PROJECT_NAME}_gpu_preprocess PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
+else()
+  cuda_add_library(${PROJECT_NAME}_gpu_preprocess
+    SHARED
+    src/preprocess.cu
+  )
+endif()
 
 target_include_directories(${PROJECT_NAME}_gpu_preprocess
   PUBLIC
@@ -78,8 +110,10 @@ if(BUILD_TESTING)
 endif()
 
 ament_export_include_directories(include)
-ament_export_dependencies(CUDA)
-ament_export_dependencies(tensorrt_cmake_module)
-ament_export_dependencies(TENSORRT)
+if(NOT USE_HIP)
+  ament_export_dependencies(CUDA)
+  ament_export_dependencies(tensorrt_cmake_module)
+  ament_export_dependencies(TENSORRT)
+endif()
 
 ament_auto_package()
