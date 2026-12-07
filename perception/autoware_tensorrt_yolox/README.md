@@ -6,6 +6,17 @@ This package detects target objects e.g., cars, trucks, bicycles, and pedestrian
 
 Additionally, the package also supports traffic light detection by switching onnx file which target classes listed on respective `label_file`. Currently 0: `unknown`, 1: `car_traffic_light` and 2: `pedestrian_traffic_light`.
 
+## AMD GPUs (ROCm)
+
+When CUDA is not found, the package builds with HIP on ROCm instead: its image preprocessing kernels compile with HIP, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+
+```bash
+colcon build --packages-up-to autoware_tensorrt_yolox \
+  --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
+```
+
+Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
+
 ## Inner-workings / Algorithms
 
 ### Cite

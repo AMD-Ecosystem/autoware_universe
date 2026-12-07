@@ -15,9 +15,7 @@
 #ifndef AUTOWARE__TENSORRT_YOLOX__PREPROCESS_HPP_
 #define AUTOWARE__TENSORRT_YOLOX__PREPROCESS_HPP_
 
-#include <cuda.h>
-#include <cuda_runtime.h>
-#include <cuda_runtime_api.h>
+#include "autoware/tensorrt_yolox/cuda_runtime_compat.hpp"
 
 namespace autoware
 {

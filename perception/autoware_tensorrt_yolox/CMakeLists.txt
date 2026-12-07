@@ -19,7 +19,10 @@ option(CUDA_VERBOSE "Verbose output of CUDA modules" OFF)
 
 # set flags for CUDA availability
 option(CUDA_AVAIL "CUDA available" OFF)
-find_package(CUDA)
+option(AUTOWARE_HIP "Build with HIP and MIGraphX for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
+  find_package(CUDA)
+endif()
 if(CUDA_FOUND)
   find_library(CUBLAS_LIBRARIES cublas HINTS
     ${CUDA_TOOLKIT_ROOT_DIR}/lib64
@@ -57,6 +60,27 @@ else()
   set(TRT_AVAIL OFF)
 endif()
 
+# cspell: ignore migraphx, rocm
+# set flags for HIP availability (AMD GPUs, with autoware_tensorrt_common built on MIGraphX)
+set(HIP_AVAIL OFF)
+if(NOT CUDA_FOUND)
+  find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
+  if(hip_FOUND AND autoware_tensorrt_common_BACKEND STREQUAL "migraphx")
+    if(AUTOWARE_HIP)
+      message(STATUS "AUTOWARE_HIP is ON, building ${PROJECT_NAME} with HIP ${hip_VERSION} and MIGraphX")
+    else()
+      message(STATUS "cuda is not found, building ${PROJECT_NAME} with HIP ${hip_VERSION} and MIGraphX")
+    endif()
+    enable_language(HIP)
+    set(HIP_AVAIL ON)
+    # hipError_t is [[nodiscard]]; the sources ignore some results on purpose, as on CUDA.
+    add_compile_options(-Wno-error=unused-result)
+  elseif(AUTOWARE_HIP)
+    message(FATAL_ERROR "AUTOWARE_HIP is ON, but HIP or the MIGraphX build of "
+      "autoware_tensorrt_common is not found. Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
+  endif()
+endif()
+
 find_package(OpenMP)
 if(OpenMP_FOUND)
   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
@@ -75,7 +99,7 @@ ament_target_dependencies(${PROJECT_NAME}
   OpenCV
 )
 
-if(TRT_AVAIL AND CUDA_AVAIL)
+if((TRT_AVAIL AND CUDA_AVAIL) OR HIP_AVAIL)
   # Officially, add_library supports .cu file compilation.
   # However, as of cmake 3.22.1, it seems to fail compilation because compiler flags for
   # C++ are directly passed to nvcc (they are originally space separated
@@ -98,10 +122,20 @@ if(TRT_AVAIL AND CUDA_AVAIL)
     list(APPEND CUDA_NVCC_FLAGS "-gencode arch=compute_89,code=compute_89")
   endif()
 
-  cuda_add_library(${PROJECT_NAME}_gpu_preprocess
-    SHARED
-    src/preprocess.cu
-  )
+  if(HIP_AVAIL)
+    set_source_files_properties(src/preprocess.cu PROPERTIES LANGUAGE HIP)
+    add_library(${PROJECT_NAME}_gpu_preprocess SHARED
+      src/preprocess.cu
+    )
+    target_link_libraries(${PROJECT_NAME}_gpu_preprocess hip::host)
+    # nvcc never saw the -Werror that autoware_package() adds; keep the kernels' warnings as warnings.
+    set_target_properties(${PROJECT_NAME}_gpu_preprocess PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
+  else()
+    cuda_add_library(${PROJECT_NAME}_gpu_preprocess
+      SHARED
+      src/preprocess.cu
+    )
+  endif()
 
   target_include_directories(${PROJECT_NAME}_gpu_preprocess PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
@@ -181,7 +215,7 @@ if(BUILD_TESTING)
   # GPU, TensorRT and the ONNX model, so it is gated here and additionally self-skips at runtime
   # (GTEST_SKIP) when the GPU or model is unavailable. The TIMEOUT covers the first-time TensorRT
   # engine build (a few minutes) on machines without a cached engine.
-  if(TRT_AVAIL AND CUDA_AVAIL)
+  if((TRT_AVAIL AND CUDA_AVAIL) OR HIP_AVAIL)
     ament_auto_add_gtest(test_tensorrt_yolox_node
       test/test_tensorrt_yolox_node.cpp
       TIMEOUT 600
