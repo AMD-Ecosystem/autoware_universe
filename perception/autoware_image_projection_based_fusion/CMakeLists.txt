@@ -77,7 +77,10 @@ set(CUDA_VERBOSE OFF)
 
 # set flags for CUDA availability
 option(CUDA_AVAIL "CUDA available" OFF)
-find_package(CUDA)
+option(AUTOWARE_HIP "Build with HIP and MIGraphX for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
+  find_package(CUDA)
+endif()
 if(CUDA_FOUND)
   find_library(CUBLAS_LIBRARIES cublas HINTS
     ${CUDA_TOOLKIT_ROOT_DIR}/lib64
@@ -115,7 +118,32 @@ else()
   set(TRT_AVAIL OFF)
 endif()
 
-if(TRT_AVAIL AND CUDA_AVAIL)
+# cspell: ignore migraphx, rocm
+# set flags for HIP availability (AMD GPUs, with autoware_tensorrt_common built on MIGraphX)
+set(HIP_AVAIL OFF)
+if(NOT CUDA_FOUND)
+  find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
+  if(hip_FOUND AND autoware_tensorrt_common_BACKEND STREQUAL "migraphx")
+    if(AUTOWARE_HIP)
+      message(STATUS "AUTOWARE_HIP is ON, building pointpainting with HIP ${hip_VERSION} and MIGraphX")
+    else()
+      message(STATUS "cuda is not found, building pointpainting with HIP ${hip_VERSION} and MIGraphX")
+    endif()
+    enable_language(HIP)
+    set(HIP_AVAIL ON)
+    # hipError_t is [[nodiscard]]; the sources ignore some results on purpose, as on CUDA.
+    add_compile_options(-Wno-error=unused-result)
+    # TensorRT comes from autoware_tensorrt_common; empty what the CUDA and TensorRT searches left.
+    set(CUDA_LIBRARIES "")
+    set(CUDA_curand_LIBRARY "")
+    set(NVINFER "")
+  elseif(AUTOWARE_HIP)
+    message(FATAL_ERROR "AUTOWARE_HIP is ON, but HIP or the MIGraphX build of "
+      "autoware_tensorrt_common is not found. Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
+  endif()
+endif()
+
+if((TRT_AVAIL AND CUDA_AVAIL) OR HIP_AVAIL)
 
   find_package(OpenCV REQUIRED)
   find_package(Eigen3 REQUIRED)
@@ -150,9 +178,19 @@ if(TRT_AVAIL AND CUDA_AVAIL)
     list(APPEND CUDA_NVCC_FLAGS "-gencode arch=compute_89,code=compute_89")
   endif()
 
-  cuda_add_library(pointpainting_cuda_lib SHARED
-    src/pointpainting_fusion/preprocess_kernel.cu
-  )
+  if(HIP_AVAIL)
+    set_source_files_properties(src/pointpainting_fusion/preprocess_kernel.cu PROPERTIES LANGUAGE HIP)
+    add_library(pointpainting_cuda_lib SHARED
+      src/pointpainting_fusion/preprocess_kernel.cu
+    )
+    target_link_libraries(pointpainting_cuda_lib hip::host)
+    # nvcc never saw the -Werror that autoware_package() adds; keep the kernels' warnings as warnings.
+    set_target_properties(pointpainting_cuda_lib PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
+  else()
+    cuda_add_library(pointpainting_cuda_lib SHARED
+      src/pointpainting_fusion/preprocess_kernel.cu
+    )
+  endif()
 
   target_link_libraries(pointpainting_lib
     ${OpenCV_LIBRARIES}
@@ -194,7 +232,7 @@ if(BUILD_TESTING)
     test/test_geometry.cpp
   )
   # test needed cuda, tensorRT
-  if(TRT_AVAIL AND CUDA_AVAIL)
+  if((TRT_AVAIL AND CUDA_AVAIL) OR HIP_AVAIL)
     ament_auto_add_gtest(test_pointpainting
       test/test_pointpainting_fusion.cpp
     )

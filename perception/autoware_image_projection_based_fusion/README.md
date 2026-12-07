@@ -16,6 +16,17 @@ The package provides multiple fusion algorithms, each designed for specific use 
 | roi_pointcloud_fusion          | Matching pointcloud with ROIs from a 2D object detector to detect unknown-labeled objects.                                                                                                               | [link](./docs/roi-pointcloud-fusion.md)          |
 | segmentation_pointcloud_fusion | Filtering pointcloud that are belong to less interesting region which is defined by semantic or instance segmentation by 2D image segmentation.                                                          | [link](./docs/segmentation-pointcloud-fusion.md) |
 
+## AMD GPUs (ROCm)
+
+When CUDA is not found, the package builds with HIP on ROCm instead: the pointpainting kernels compile with HIP, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_lidar_centerpoint` must be built for ROCm as well.
+
+```bash
+colcon build --packages-up-to autoware_image_projection_based_fusion \
+  --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
+```
+
+Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
+
 ## Inner Workings / Algorithms
 
 ![fusion_algorithm](./docs/images/fusion_algorithm.drawio.svg)
