@@ -4,6 +4,17 @@
 
 The `autoware_calibration_status_classifier` package provides real-time LiDAR-camera calibration validation using deep learning inference. It detects miscalibration between LiDAR and camera sensors by analyzing projected point clouds overlaid on camera images through a neural network-based approach.
 
+## AMD GPUs (ROCm)
+
+When CUDA is not found, the package builds with HIP on ROCm instead: its preprocessing kernels compile with HIP, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+
+```bash
+colcon build --packages-up-to autoware_calibration_status_classifier \
+  --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
+```
+
+Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
+
 ## Inner-workings / Algorithms
 
 The calibration status detection system operates through the following pipeline:

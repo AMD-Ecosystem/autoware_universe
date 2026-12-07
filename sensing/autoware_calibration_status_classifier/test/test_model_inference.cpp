@@ -15,12 +15,12 @@
 #include "data_utils.hpp"
 
 #include <ament_index_cpp/get_package_share_directory.hpp>
+#include <autoware/calibration_status_classifier/cuda_runtime_compat.hpp>
 #include <autoware/cuda_utils/cuda_gtest_utils.hpp>
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
 #include <autoware/cuda_utils/cuda_utils.hpp>
 #include <autoware/tensorrt_common/tensorrt_common.hpp>
 
-#include <cuda_runtime_api.h>
 #include <gtest/gtest.h>
 
 #include <cstring>

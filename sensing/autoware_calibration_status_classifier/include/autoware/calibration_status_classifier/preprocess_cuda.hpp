@@ -15,11 +15,10 @@
 #ifndef AUTOWARE__CALIBRATION_STATUS_CLASSIFIER__PREPROCESS_CUDA_HPP_
 #define AUTOWARE__CALIBRATION_STATUS_CLASSIFIER__PREPROCESS_CUDA_HPP_
 
+#include "autoware/calibration_status_classifier/cuda_runtime_compat.hpp"
 #include "autoware/calibration_status_classifier/data_type.hpp"
 
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
-
-#include <cuda_runtime_api.h>
 
 // cspell:ignoreWords Conrady
 namespace autoware::calibration_status_classifier
