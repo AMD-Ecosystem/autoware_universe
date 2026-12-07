@@ -140,6 +140,10 @@ void StreamPetrNetwork::initialize_networks()
   auto pos_embed_config = tensorrt_common::TrtCommonConfig(
     config_.onnx_position_embedding_path, config_.trt_precision,
     config_.engine_position_embedding_path, config_.workspace_size);
+#ifdef AUTOWARE_TENSORRT_COMMON_MIGRAPHX
+  // MIGraphX has no network to edit layer by layer; it keeps these operations in FP32 instead.
+  pts_head_config.fp16_excluded_ops = {"sigmoid", "softmax"};
+#endif
 
   // Initialize TrtCommon instances
   backbone_ = std::make_unique<SubNetwork>(backbone_config, profiler_);
@@ -150,7 +154,9 @@ void StreamPetrNetwork::initialize_networks()
   if (config_.trt_precision == "fp16") {
     auto logger = rclcpp::get_logger(config_.logger_name.c_str());
     RCLCPP_INFO(logger, "Setting sigmoid and softmax layers to FP32 precision for stability");
+#ifndef AUTOWARE_TENSORRT_COMMON_MIGRAPHX
     set_sigmoid_and_softmax_layers_to_fp32(pts_head_->getNetwork());
+#endif
   }
 }
 

@@ -29,9 +29,9 @@
  * limitations under the License.
  */
 
+#include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
+
 #include <NvInferRuntime.h>
-#include <cuda_fp16.h>
-#include <cuda_runtime_api.h>
 
 struct Memory
 {

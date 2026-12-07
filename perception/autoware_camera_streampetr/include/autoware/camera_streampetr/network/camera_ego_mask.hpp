@@ -15,7 +15,7 @@
 #ifndef AUTOWARE__CAMERA_STREAMPETR__NETWORK__CAMERA_EGO_MASK_HPP_
 #define AUTOWARE__CAMERA_STREAMPETR__NETWORK__CAMERA_EGO_MASK_HPP_
 
-#include <cuda_runtime_api.h>
+#include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
 
 #include <array>
 #include <cstdint>

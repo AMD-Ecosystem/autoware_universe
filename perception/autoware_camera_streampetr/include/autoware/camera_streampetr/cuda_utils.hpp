@@ -42,12 +42,13 @@
 #ifndef AUTOWARE__CAMERA_STREAMPETR__CUDA_UTILS_HPP_
 #define AUTOWARE__CAMERA_STREAMPETR__CUDA_UTILS_HPP_
 
+#include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
+
 #include <autoware/cuda_utils/cuda_check_error.hpp>
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
 #include <autoware/cuda_utils/cuda_utils.hpp>
 
 #include <NvInferRuntime.h>
-#include <cuda_runtime_api.h>
 
 #include <algorithm>
 #include <filesystem>

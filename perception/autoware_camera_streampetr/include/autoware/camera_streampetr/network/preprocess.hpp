@@ -15,6 +15,8 @@
 #ifndef AUTOWARE__CAMERA_STREAMPETR__NETWORK__PREPROCESS_HPP_
 #define AUTOWARE__CAMERA_STREAMPETR__NETWORK__PREPROCESS_HPP_
 
+#include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
+
 #include <cstdint>
 
 namespace autoware::camera_streampetr

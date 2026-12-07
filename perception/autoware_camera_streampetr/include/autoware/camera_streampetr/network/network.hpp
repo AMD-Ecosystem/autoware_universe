@@ -35,8 +35,6 @@
 #include "autoware/camera_streampetr/network/memory.cuh"
 
 #include <NvInferRuntime.h>
-#include <cuda_fp16.h>
-#include <cuda_runtime_api.h>
 
 #include <chrono>
 #include <filesystem>

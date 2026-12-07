@@ -36,8 +36,6 @@
 #include <tf2_msgs/msg/tf_message.hpp>
 
 #include <NvInferRuntime.h>
-#include <cuda_fp16.h>
-#include <cuda_runtime_api.h>
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/static_transform_broadcaster.h>
 #include <tf2_ros/transform_listener.h>

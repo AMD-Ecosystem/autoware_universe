@@ -15,12 +15,10 @@
 #ifndef AUTOWARE__CAMERA_STREAMPETR__POSTPROCESS__POSTPROCESS_KERNEL_HPP_
 #define AUTOWARE__CAMERA_STREAMPETR__POSTPROCESS__POSTPROCESS_KERNEL_HPP_
 
+#include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
 #include "autoware/camera_streampetr/utils.hpp"
 
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
-
-#include <cuda.h>
-#include <cuda_runtime_api.h>
 
 #include <vector>
 

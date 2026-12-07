@@ -15,6 +15,7 @@
 #ifndef AUTOWARE__CAMERA_STREAMPETR__POSTPROCESS__CIRCLE_NMS_KERNEL_HPP_
 #define AUTOWARE__CAMERA_STREAMPETR__POSTPROCESS__CIRCLE_NMS_KERNEL_HPP_
 
+#include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
 #include "autoware/camera_streampetr/utils.hpp"
 
 #include <thrust/device_vector.h>
