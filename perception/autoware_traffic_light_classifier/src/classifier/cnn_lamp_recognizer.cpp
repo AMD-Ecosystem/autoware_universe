@@ -18,6 +18,7 @@
 #include "autoware_utils/math/constants.hpp"
 
 #include <autoware/cuda_utils/cuda_check_error.hpp>
+#include <autoware/traffic_light_classifier/cuda_runtime_compat.hpp>
 
 #include <algorithm>
 #include <cmath>

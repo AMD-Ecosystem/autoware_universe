@@ -4,6 +4,17 @@
 
 `autoware_traffic_light_classifier` is a package for classifying traffic light labels using cropped image around a traffic light. This package has two classifier models: `cnn_classifier` and `hsv_classifier`.
 
+## AMD GPUs (ROCm)
+
+When CUDA is not found, the package builds on ROCm instead, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_tensorrt_classifier`, `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+
+```bash
+colcon build --packages-up-to autoware_traffic_light_classifier \
+  --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
+```
+
+Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
+
 ## Inner-workings / Algorithms
 
 If height and width of `~/input/rois` is `0`, color, shape, and confidence of `~/output/traffic_signals` become `UNKNOWN`, `CIRCLE`, and `0.0`.

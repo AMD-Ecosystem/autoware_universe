@@ -7,7 +7,10 @@ autoware_package()
 option(CUDA_VERBOSE "Verbose output of CUDA modules" OFF)
 # set flags for CUDA availability
 option(CUDA_AVAIL "CUDA available" OFF)
-find_package(CUDA)
+option(AUTOWARE_HIP "Build with HIP and MIGraphX for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
+  find_package(CUDA)
+endif()
 if(CUDA_FOUND)
   find_library(CUBLAS_LIBRARIES cublas HINTS
     ${CUDA_TOOLKIT_ROOT_DIR}/lib64
@@ -48,7 +51,32 @@ ament_auto_find_build_dependencies()
 find_package(OpenCV REQUIRED)
 find_package(Boost REQUIRED COMPONENTS filesystem)
 
-if(TRT_AVAIL AND CUDA_AVAIL)
+# cspell: ignore migraphx, rocm
+# set flags for HIP availability (AMD GPUs, with autoware_tensorrt_common built on MIGraphX)
+set(HIP_AVAIL OFF)
+if(NOT CUDA_FOUND)
+  if(autoware_tensorrt_common_BACKEND STREQUAL "migraphx")
+    if(AUTOWARE_HIP)
+      message(STATUS "AUTOWARE_HIP is ON, building ${PROJECT_NAME} with HIP and MIGraphX")
+    else()
+      message(STATUS "cuda is not found, building ${PROJECT_NAME} with HIP and MIGraphX")
+    endif()
+    set(HIP_AVAIL ON)
+    # hipError_t is [[nodiscard]]; the sources ignore some results on purpose, as on CUDA.
+    add_compile_options(-Wno-error=unused-result)
+    # TensorRT comes from autoware_tensorrt_common; empty what the CUDA and TensorRT searches left.
+    set(CUDA_INCLUDE_DIRS "")
+    set(CUDA_LIBRARIES "")
+    set(NVINFER "")
+    set(NVONNXPARSER "")
+    set(NVINFER_PLUGIN "")
+  elseif(AUTOWARE_HIP)
+    message(FATAL_ERROR "AUTOWARE_HIP is ON, but the MIGraphX build of autoware_tensorrt_common "
+      "is not found. Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
+  endif()
+endif()
+
+if((TRT_AVAIL AND CUDA_AVAIL) OR HIP_AVAIL)
   add_definitions(-DENABLE_GPU)
 
   include_directories(
@@ -164,7 +192,7 @@ if(BUILD_TESTING)
   )
 
   # Tests that depend on TensorRT/CUDA code, built only when those libraries are available.
-  if(TRT_AVAIL AND CUDA_AVAIL)
+  if((TRT_AVAIL AND CUDA_AVAIL) OR HIP_AVAIL)
     # CNNClassifier tests (ROS-free): static helpers run GPU-free; the classify()
     # tests self-skip without a GPU/model. TIMEOUT covers the engine build.
     ament_auto_add_gtest(test_cnn_classifier
