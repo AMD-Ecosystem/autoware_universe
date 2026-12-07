@@ -4,6 +4,17 @@
 
 It is a package for traffic light detection using YOLOX-s.
 
+## AMD GPUs (ROCm)
+
+When CUDA is not found, the package builds on ROCm instead, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_tensorrt_yolox` must be built for ROCm as well.
+
+```bash
+colcon build --packages-up-to autoware_traffic_light_fine_detector \
+  --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
+```
+
+Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
+
 ## Training Information
 
 ### Pretrained Model
