@@ -15,8 +15,7 @@
 #ifndef AUTOWARE__LIDAR_CENTERPOINT__NETWORK__SCATTER_KERNEL_HPP_
 #define AUTOWARE__LIDAR_CENTERPOINT__NETWORK__SCATTER_KERNEL_HPP_
 
-#include "cuda.h"
-#include "cuda_runtime_api.h"
+#include "autoware/lidar_centerpoint/cuda_runtime_compat.hpp"
 
 namespace autoware::lidar_centerpoint
 {

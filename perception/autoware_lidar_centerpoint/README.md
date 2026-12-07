@@ -4,6 +4,17 @@
 
 autoware_lidar_centerpoint is a package for detecting dynamic 3D objects.
 
+## AMD GPUs (ROCm)
+
+When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils`, `autoware_tensorrt_common` and `cuda_blackboard` must be built for ROCm as well.
+
+```bash
+colcon build --packages-up-to autoware_lidar_centerpoint \
+  --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
+```
+
+Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
+
 ## Inner-workings / Algorithms
 
 In this implementation, CenterPoint [1] uses a PointPillars-based [2] network to inference with TensorRT.

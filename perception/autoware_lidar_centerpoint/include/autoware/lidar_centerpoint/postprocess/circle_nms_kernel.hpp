@@ -15,6 +15,7 @@
 #ifndef AUTOWARE__LIDAR_CENTERPOINT__POSTPROCESS__CIRCLE_NMS_KERNEL_HPP_
 #define AUTOWARE__LIDAR_CENTERPOINT__POSTPROCESS__CIRCLE_NMS_KERNEL_HPP_
 
+#include "autoware/lidar_centerpoint/cuda_runtime_compat.hpp"
 #include "autoware/lidar_centerpoint/utils.hpp"
 #include "thrust/device_vector.h"
 

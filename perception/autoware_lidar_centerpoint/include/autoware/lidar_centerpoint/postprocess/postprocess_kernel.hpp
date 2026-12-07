@@ -18,8 +18,6 @@
 #include "autoware/lidar_centerpoint/centerpoint_config.hpp"
 #include "autoware/lidar_centerpoint/cuda_utils.hpp"
 #include "autoware/lidar_centerpoint/utils.hpp"
-#include "cuda.h"
-#include "cuda_runtime_api.h"
 
 #include <vector>
 
