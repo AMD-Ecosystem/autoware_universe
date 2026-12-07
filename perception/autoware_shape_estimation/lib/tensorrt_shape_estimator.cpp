@@ -14,6 +14,8 @@
 
 #include "autoware/shape_estimation/tensorrt_shape_estimator.hpp"
 
+#include "autoware/shape_estimation/cuda_runtime_compat.hpp"
+
 #include <tf2/utils.hpp>
 
 #include <tf2_geometry_msgs/tf2_geometry_msgs.hpp>

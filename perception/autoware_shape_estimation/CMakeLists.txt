@@ -14,8 +14,30 @@ find_package(OpenCV REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(autoware_agnocast_wrapper REQUIRED)
 
-find_package(CUDA)
-find_package(TENSORRT)
+option(AUTOWARE_HIP "Build with HIP and MIGraphX for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
+  find_package(CUDA)
+  find_package(TENSORRT)
+endif()
+
+# cspell: ignore migraphx, rocm
+# AMD GPUs: autoware_tensorrt_common runs the model with MIGraphX through the same API.
+set(HIP_AVAIL OFF)
+if(NOT CUDA_FOUND)
+  if(autoware_tensorrt_common_BACKEND STREQUAL "migraphx")
+    if(AUTOWARE_HIP)
+      message(STATUS "AUTOWARE_HIP is ON, building ${PROJECT_NAME} with HIP and MIGraphX")
+    else()
+      message(STATUS "cuda is not found, building ${PROJECT_NAME} with HIP and MIGraphX")
+    endif()
+    set(HIP_AVAIL ON)
+    # hipError_t is [[nodiscard]]; the sources ignore some results on purpose, as on CUDA.
+    add_compile_options(-Wno-error=unused-result)
+  elseif(AUTOWARE_HIP)
+    message(FATAL_ERROR "AUTOWARE_HIP is ON, but the MIGraphX build of autoware_tensorrt_common "
+      "is not found. Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
+  endif()
+endif()
 
 set(SHAPE_ESTIMATION_DEPENDENCIES
   PCL
@@ -43,6 +65,9 @@ set(${PROJECT_NAME}_SOURCES
 
 if(CUDA_FOUND AND TENSORRT_FOUND)
   message("CUDA found, including CUDA-specific sources")
+  list(APPEND ${PROJECT_NAME}_SOURCES lib/tensorrt_shape_estimator.cpp)
+  add_definitions(-DUSE_CUDA)
+elseif(HIP_AVAIL)
   list(APPEND ${PROJECT_NAME}_SOURCES lib/tensorrt_shape_estimator.cpp)
   add_definitions(-DUSE_CUDA)
 else()
