@@ -7,6 +7,17 @@
 This node segments 3D pointcloud data from lidar sensors into obstacles, e.g., cars, trucks, bicycles, and pedestrians
 based on CNN based model and obstacle clustering method.
 
+## AMD GPUs (ROCm)
+
+When CUDA is not found, the package builds on ROCm instead, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+
+```bash
+colcon build --packages-up-to autoware_lidar_apollo_instance_segmentation \
+  --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
+```
+
+Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
+
 ## Inner-workings / Algorithms
 
 See the [original design](https://github.com/ApolloAuto/apollo/blob/r6.0.0/docs/specs/3d_obstacle_perception.md) by Apollo.

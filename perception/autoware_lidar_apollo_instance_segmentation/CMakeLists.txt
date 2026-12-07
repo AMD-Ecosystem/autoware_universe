@@ -16,6 +16,11 @@ if(NOT ${autoware_tensorrt_common_FOUND})
   return()
 endif()
 find_package(autoware_cuda_utils REQUIRED)
+# cspell: ignore migraphx
+if(autoware_tensorrt_common_BACKEND STREQUAL "migraphx")
+  # hipError_t is [[nodiscard]]; the sources ignore some results on purpose, as on CUDA.
+  add_compile_options(-Wno-error=unused-result)
+endif()
 
 ament_auto_add_library(${PROJECT_NAME} SHARED
   src/node.cpp

@@ -14,6 +14,7 @@
 
 #include "autoware/lidar_apollo_instance_segmentation/detector.hpp"
 
+#include "autoware/lidar_apollo_instance_segmentation/cuda_runtime_compat.hpp"
 #include "autoware/lidar_apollo_instance_segmentation/feature_map.hpp"
 
 #include <sensor_msgs/point_cloud2_iterator.hpp>
