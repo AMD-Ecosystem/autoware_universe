@@ -42,7 +42,7 @@
 #ifndef AUTOWARE__LIDAR_TRANSFUSION__CUDA_UTILS_HPP_
 #define AUTOWARE__LIDAR_TRANSFUSION__CUDA_UTILS_HPP_
 
-#include <cuda_runtime_api.h>
+#include "autoware/lidar_transfusion/cuda_runtime_compat.hpp"
 
 #include <memory>
 #include <sstream>

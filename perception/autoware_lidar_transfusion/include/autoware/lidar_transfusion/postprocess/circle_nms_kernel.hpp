@@ -15,6 +15,7 @@
 #ifndef AUTOWARE__LIDAR_TRANSFUSION__POSTPROCESS__CIRCLE_NMS_KERNEL_HPP_
 #define AUTOWARE__LIDAR_TRANSFUSION__POSTPROCESS__CIRCLE_NMS_KERNEL_HPP_
 
+#include "autoware/lidar_transfusion/cuda_runtime_compat.hpp"
 #include "autoware/lidar_transfusion/utils.hpp"
 
 #include <thrust/device_vector.h>

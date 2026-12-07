@@ -35,8 +35,6 @@
 #include "autoware/lidar_transfusion/transfusion_config.hpp"
 #include "autoware/lidar_transfusion/utils.hpp"
 
-#include <cuda_runtime_api.h>
-
 namespace autoware::lidar_transfusion
 {
 
