@@ -4,6 +4,17 @@
 
 The `autoware_lidar_frnet` package is used for 3D semantic segmentation based on LiDAR data (x, y, z, intensity).
 
+## AMD GPUs (ROCm)
+
+When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP (hipCUB stands in for CUB), and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils`, `autoware_tensorrt_common` and `cuda_blackboard` must be built for ROCm as well.
+
+```bash
+colcon build --packages-up-to autoware_lidar_frnet \
+  --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
+```
+
+Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
+
 ## Inner-workings / Algorithms
 
 The implementation is based on the FRNet [1] project. It uses TensorRT library for data processing and network inference.

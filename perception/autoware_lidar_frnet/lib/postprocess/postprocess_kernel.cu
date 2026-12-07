@@ -18,8 +18,6 @@
 
 #include <autoware/cuda_utils/cuda_check_error.hpp>
 
-#include <cuda_runtime.h>
-
 #include <cstdint>
 
 namespace autoware::lidar_frnet

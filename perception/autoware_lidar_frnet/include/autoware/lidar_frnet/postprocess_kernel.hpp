@@ -15,10 +15,9 @@
 #ifndef AUTOWARE__LIDAR_FRNET__POSTPROCESS_KERNEL_HPP_
 #define AUTOWARE__LIDAR_FRNET__POSTPROCESS_KERNEL_HPP_
 
+#include "autoware/lidar_frnet/cuda_runtime_compat.hpp"
 #include "autoware/lidar_frnet/point_type.hpp"
 #include "autoware/lidar_frnet/utils.hpp"
-
-#include <cuda_runtime_api.h>
 
 #include <cstdint>
 

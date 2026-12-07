@@ -10,7 +10,10 @@ option(CUDA_VERBOSE "Verbose output of CUDA modules" OFF)
 
 # set flags for CUDA availability
 option(CUDA_AVAIL "CUDA available" OFF)
-find_package(CUDA)
+option(AUTOWARE_HIP "Build with HIP and MIGraphX for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
+  find_package(CUDA)
+endif()
 if(CUDA_FOUND)
   find_library(CUBLAS_LIBRARIES cublas HINTS
     ${CUDA_TOOLKIT_ROOT_DIR}/lib64
@@ -48,7 +51,35 @@ else()
   set(TRT_AVAIL OFF)
 endif()
 
-if(TRT_AVAIL AND CUDA_AVAIL)
+# cspell: ignore migraphx, rocm, hipcub
+# set flags for HIP availability (AMD GPUs, with autoware_tensorrt_common built on MIGraphX)
+set(HIP_AVAIL OFF)
+if(NOT CUDA_FOUND)
+  find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
+  find_package(hipcub CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
+  if(hip_FOUND AND hipcub_FOUND AND autoware_tensorrt_common_BACKEND STREQUAL "migraphx")
+    if(AUTOWARE_HIP)
+      message(STATUS "AUTOWARE_HIP is ON, building ${PROJECT_NAME} with HIP ${hip_VERSION} and MIGraphX")
+    else()
+      message(STATUS "cuda is not found, building ${PROJECT_NAME} with HIP ${hip_VERSION} and MIGraphX")
+    endif()
+    enable_language(HIP)
+    set(HIP_AVAIL ON)
+    # hipError_t is [[nodiscard]]; the sources ignore some results on purpose, as on CUDA.
+    add_compile_options(-Wno-error=unused-result)
+    # TensorRT comes from autoware_tensorrt_common; empty what the CUDA and TensorRT searches left.
+    set(CUDA_INCLUDE_DIRS "")
+    set(CUDA_LIBRARIES "")
+    set(CUDA_curand_LIBRARY "")
+    set(NVINFER "")
+    set(NVONNXPARSER "")
+  elseif(AUTOWARE_HIP)
+    message(FATAL_ERROR "AUTOWARE_HIP is ON, but HIP, hipCUB or the MIGraphX build of "
+      "autoware_tensorrt_common is not found. Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
+  endif()
+endif()
+
+if((TRT_AVAIL AND CUDA_AVAIL) OR HIP_AVAIL)
   find_package(ament_cmake_auto REQUIRED)
   ament_auto_find_build_dependencies()
 
@@ -84,10 +115,22 @@ if(TRT_AVAIL AND CUDA_AVAIL)
     list(APPEND CUDA_NVCC_FLAGS "-gencode arch=compute_89,code=compute_89")
   endif()
 
-  cuda_add_library(${PROJECT_NAME}_cuda_lib SHARED
+  set(${PROJECT_NAME}_cuda_sources
     lib/postprocess/postprocess_kernel.cu
     lib/preprocess/preprocess_kernel.cu
   )
+  if(HIP_AVAIL)
+    set_source_files_properties(${${PROJECT_NAME}_cuda_sources} PROPERTIES LANGUAGE HIP)
+    add_library(${PROJECT_NAME}_cuda_lib SHARED ${${PROJECT_NAME}_cuda_sources})
+    target_link_libraries(${PROJECT_NAME}_cuda_lib
+      PUBLIC autoware_cuda_utils::autoware_cuda_utils
+      PRIVATE hip::hipcub
+    )
+    # nvcc never saw the -Werror that autoware_package() adds; keep the kernels' warnings as warnings.
+    set_target_properties(${PROJECT_NAME}_cuda_lib PROPERTIES COMPILE_WARNING_AS_ERROR OFF)
+  else()
+    cuda_add_library(${PROJECT_NAME}_cuda_lib SHARED ${${PROJECT_NAME}_cuda_sources})
+  endif()
 
   target_include_directories(${PROJECT_NAME}_cuda_lib
     SYSTEM PUBLIC

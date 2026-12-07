@@ -16,10 +16,7 @@
 #include "autoware/lidar_frnet/utils.hpp"
 
 #include <autoware/cuda_utils/cuda_check_error.hpp>
-#include <cub/device/device_radix_sort.cuh>
 
-#include <cuda_fp16.h>
-#include <cuda_runtime.h>
 #include <thrust/binary_search.h>
 #include <thrust/device_vector.h>
 #include <thrust/execution_policy.h>
