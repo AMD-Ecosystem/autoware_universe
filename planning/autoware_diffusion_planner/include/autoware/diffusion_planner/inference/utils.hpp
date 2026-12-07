@@ -15,11 +15,12 @@
 #ifndef AUTOWARE__DIFFUSION_PLANNER__INFERENCE__UTILS_HPP_
 #define AUTOWARE__DIFFUSION_PLANNER__INFERENCE__UTILS_HPP_
 
+#include "autoware/diffusion_planner/cuda_runtime_compat.hpp"
+
 #include <autoware/cuda_utils/cuda_check_error.hpp>
 #include <autoware/tensorrt_common/tensorrt_common.hpp>
 
 #include <NvInfer.h>
-#include <cuda_runtime_api.h>
 
 #include <cstddef>
 #include <cstdint>

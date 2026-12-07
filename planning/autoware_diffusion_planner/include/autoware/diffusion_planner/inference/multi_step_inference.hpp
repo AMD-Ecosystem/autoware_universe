@@ -24,8 +24,6 @@
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
 #include <autoware/tensorrt_common/tensorrt_common.hpp>
 
-#include <cuda_runtime_api.h>
-
 #include <memory>
 #include <string>
 #include <unordered_map>
