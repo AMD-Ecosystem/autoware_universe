@@ -12,44 +12,32 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Force-included into every source of this package on ROCm builds: maps the CUDA runtime
-// names used here to HIP.
+#ifndef AUTOWARE__PROBABILISTIC_OCCUPANCY_GRID_MAP__CUDA_RUNTIME_COMPAT_HPP_
+#define AUTOWARE__PROBABILISTIC_OCCUPANCY_GRID_MAP__CUDA_RUNTIME_COMPAT_HPP_
 
-#ifndef PROBABILISTIC_OCCUPANCY_GRID_MAP_HIP_COMPAT_HPP_
-#define PROBABILISTIC_OCCUPANCY_GRID_MAP_HIP_COMPAT_HPP_
+// Maps the CUDA runtime names used by this package to HIP when building for AMD GPUs.
+// With CUDA it is empty: the sources include the CUDA headers themselves.
+
+#if defined(__HIP_PLATFORM_AMD__)
 
 #include <hip/hip_runtime.h>
 
 // Types
-#ifndef cudaStream_t
 #define cudaStream_t hipStream_t
-#endif
 
 // Constants
-#ifndef cudaMemcpyHostToDevice
 #define cudaMemcpyHostToDevice hipMemcpyHostToDevice
-#endif
-#ifndef cudaMemcpyDeviceToHost
 #define cudaMemcpyDeviceToHost hipMemcpyDeviceToHost
-#endif
-#ifndef cudaStreamNonBlocking
 #define cudaStreamNonBlocking hipStreamNonBlocking
-#endif
 
 // Memory
-#ifndef cudaMemcpyAsync
 #define cudaMemcpyAsync hipMemcpyAsync
-#endif
-#ifndef cudaMemsetAsync
 #define cudaMemsetAsync hipMemsetAsync
-#endif
 
 // Streams
-#ifndef cudaStreamCreateWithFlags
 #define cudaStreamCreateWithFlags hipStreamCreateWithFlags
-#endif
-#ifndef cudaStreamSynchronize
 #define cudaStreamSynchronize hipStreamSynchronize
+
 #endif
 
-#endif  // PROBABILISTIC_OCCUPANCY_GRID_MAP_HIP_COMPAT_HPP_
+#endif  // AUTOWARE__PROBABILISTIC_OCCUPANCY_GRID_MAP__CUDA_RUNTIME_COMPAT_HPP_

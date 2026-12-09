@@ -4,8 +4,8 @@ project(autoware_probabilistic_occupancy_grid_map)
 find_package(autoware_cmake REQUIRED)
 autoware_package()
 
-option(AUTOWARE_CUDA_USE_HIP "Build with HIP for AMD GPUs even if CUDA is found" OFF)
-if(NOT AUTOWARE_CUDA_USE_HIP)
+option(AUTOWARE_HIP "Build with HIP for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
   find_package(CUDA)
 endif()
 find_package(eigen3_cmake_module REQUIRED)
@@ -15,11 +15,15 @@ find_package(PCL REQUIRED)
 if(NOT CUDA_FOUND)
   find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
   if(hip_FOUND)
-    message(STATUS "cuda was not found, building ${PROJECT_NAME} with HIP ${hip_VERSION}")
+    if(AUTOWARE_HIP)
+      message(STATUS "AUTOWARE_HIP is ON, building ${PROJECT_NAME} with HIP ${hip_VERSION}")
+    else()
+      message(STATUS "cuda was not found, building ${PROJECT_NAME} with HIP ${hip_VERSION}")
+    endif()
     enable_language(HIP)
     set(USE_HIP TRUE)
-  elseif(AUTOWARE_CUDA_USE_HIP)
-    message(FATAL_ERROR "AUTOWARE_CUDA_USE_HIP is ON, but HIP is not found. "
+  elseif(AUTOWARE_HIP)
+    message(FATAL_ERROR "AUTOWARE_HIP is ON, but HIP is not found. "
       "Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
   endif()
 endif()
@@ -38,13 +42,10 @@ include_directories(
 )
 
 if(USE_HIP)
-  # A header force-included into every source maps the CUDA runtime names used here to HIP.
-  # All sources compile as HIP.
+  # include/autoware/probabilistic_occupancy_grid_map/cuda_runtime_compat.hpp maps the CUDA
+  # runtime names used here to HIP. All sources compile as HIP.
   # HIP declares hipError_t [[nodiscard]]; some calls deliberately ignore it, as with CUDA.
-  add_compile_options(
-    "$<$<COMPILE_LANGUAGE:HIP>:-include;${CMAKE_CURRENT_SOURCE_DIR}/hip/include/probabilistic_occupancy_grid_map_hip_compat.hpp>"
-    $<$<COMPILE_LANGUAGE:HIP>:-Wno-error=unused-value>
-  )
+  add_compile_options($<$<COMPILE_LANGUAGE:HIP>:-Wno-error=unused-value>)
   file(GLOB_RECURSE ${PROJECT_NAME}_sources CONFIGURE_DEPENDS
     ${CMAKE_CURRENT_SOURCE_DIR}/lib/*.cu
     ${CMAKE_CURRENT_SOURCE_DIR}/lib/*.cpp

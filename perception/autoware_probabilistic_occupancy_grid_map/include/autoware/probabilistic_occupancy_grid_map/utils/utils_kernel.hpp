@@ -15,9 +15,13 @@
 #ifndef AUTOWARE__PROBABILISTIC_OCCUPANCY_GRID_MAP__UTILS__UTILS_KERNEL_HPP_
 #define AUTOWARE__PROBABILISTIC_OCCUPANCY_GRID_MAP__UTILS__UTILS_KERNEL_HPP_
 
+#include "autoware/probabilistic_occupancy_grid_map/cuda_runtime_compat.hpp"
+
 #include <Eigen/Core>
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cuda_runtime.h>
+#endif
 
 #include <cstdint>
 

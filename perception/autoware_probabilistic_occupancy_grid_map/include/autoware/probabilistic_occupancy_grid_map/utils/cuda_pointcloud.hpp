@@ -15,11 +15,15 @@
 #ifndef AUTOWARE__PROBABILISTIC_OCCUPANCY_GRID_MAP__UTILS__CUDA_POINTCLOUD_HPP_
 #define AUTOWARE__PROBABILISTIC_OCCUPANCY_GRID_MAP__UTILS__CUDA_POINTCLOUD_HPP_
 
+#include "autoware/probabilistic_occupancy_grid_map/cuda_runtime_compat.hpp"
+
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
 
 #include <sensor_msgs/msg/point_cloud2.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cuda_runtime.h>
+#endif
 
 #include <cstdint>
 
