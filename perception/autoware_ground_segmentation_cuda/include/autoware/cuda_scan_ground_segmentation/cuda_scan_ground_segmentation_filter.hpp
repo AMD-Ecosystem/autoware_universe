@@ -15,6 +15,7 @@
 #ifndef AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION__CUDA_SCAN_GROUND_SEGMENTATION_FILTER_HPP_
 #define AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION__CUDA_SCAN_GROUND_SEGMENTATION_FILTER_HPP_
 
+#include "autoware/cuda_scan_ground_segmentation/cuda_runtime_compat.hpp"
 #include "cuda_common.hpp"
 #include "cuda_mempool_wrapper.hpp"
 #include "cuda_stream_wrapper.hpp"
@@ -25,7 +26,9 @@
 #include <cuda_blackboard/cuda_pointcloud2.hpp>
 #include <cuda_blackboard/cuda_unique_ptr.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cuda_runtime.h>
+#endif
 
 #include <cstdint>
 #include <iostream>

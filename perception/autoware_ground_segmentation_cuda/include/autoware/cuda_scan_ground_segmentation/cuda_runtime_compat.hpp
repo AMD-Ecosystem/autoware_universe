@@ -12,103 +12,59 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-// Force-included into every source of this package on ROCm builds: maps the CUDA runtime
-// names used here to HIP.
+#ifndef AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION__CUDA_RUNTIME_COMPAT_HPP_
+#define AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION__CUDA_RUNTIME_COMPAT_HPP_
 
-#ifndef CUDA_GROUND_SEGMENTATION_HIP_COMPAT_HPP_
-#define CUDA_GROUND_SEGMENTATION_HIP_COMPAT_HPP_
+// Maps the CUDA runtime names and CUB used by this package to HIP when building for AMD GPUs.
+// With CUDA it is empty: the sources include the CUDA headers themselves.
+
+#if defined(__HIP_PLATFORM_AMD__)
 
 #include <hip/hip_runtime.h>
 
+#if defined(__HIPCC__)
+#include <hipcub/hipcub.hpp>
+
+namespace cub = hipcub;
+#endif
+
 // Types
-#ifndef cudaError_t
 #define cudaError_t hipError_t
-#endif
-#ifndef cudaStream_t
 #define cudaStream_t hipStream_t
-#endif
-#ifndef cudaMemPool_t
 #define cudaMemPool_t hipMemPool_t
-#endif
-#ifndef cudaMemPoolProps
 #define cudaMemPoolProps hipMemPoolProps
-#endif
 
 // Constants
-#ifndef cudaSuccess
 #define cudaSuccess hipSuccess
-#endif
-#ifndef cudaErrorInvalidValue
 #define cudaErrorInvalidValue hipErrorInvalidValue
-#endif
-#ifndef cudaErrorLaunchFailure
 #define cudaErrorLaunchFailure hipErrorLaunchFailure
-#endif
-#ifndef cudaMemcpyHostToDevice
 #define cudaMemcpyHostToDevice hipMemcpyHostToDevice
-#endif
-#ifndef cudaMemcpyDeviceToHost
 #define cudaMemcpyDeviceToHost hipMemcpyDeviceToHost
-#endif
-#ifndef cudaMemcpyDeviceToDevice
 #define cudaMemcpyDeviceToDevice hipMemcpyDeviceToDevice
-#endif
-#ifndef cudaMemAllocationTypePinned
 #define cudaMemAllocationTypePinned hipMemAllocationTypePinned
-#endif
-#ifndef cudaMemLocationTypeDevice
 #define cudaMemLocationTypeDevice hipMemLocationTypeDevice
-#endif
-#ifndef cudaMemPoolAttrReleaseThreshold
 #define cudaMemPoolAttrReleaseThreshold hipMemPoolAttrReleaseThreshold
-#endif
 
 // Errors and devices
-#ifndef cudaGetLastError
 #define cudaGetLastError hipGetLastError
-#endif
-#ifndef cudaGetDevice
 #define cudaGetDevice hipGetDevice
-#endif
 
 // Memory
-#ifndef cudaMalloc
 #define cudaMalloc hipMalloc
-#endif
-#ifndef cudaMallocAsync
 #define cudaMallocAsync hipMallocAsync
-#endif
-#ifndef cudaMemcpyAsync
 #define cudaMemcpyAsync hipMemcpyAsync
-#endif
-#ifndef cudaMemsetAsync
 #define cudaMemsetAsync hipMemsetAsync
-#endif
-#ifndef cudaMemPoolCreate
 #define cudaMemPoolCreate hipMemPoolCreate
-#endif
-#ifndef cudaMemPoolDestroy
 #define cudaMemPoolDestroy hipMemPoolDestroy
-#endif
-#ifndef cudaMemPoolSetAttribute
 #define cudaMemPoolSetAttribute hipMemPoolSetAttribute
-#endif
-#ifndef cudaMallocFromPoolAsync
 #define cudaMallocFromPoolAsync hipMallocFromPoolAsync
-#endif
-#ifndef cudaFreeAsync
 #define cudaFreeAsync hipFreeAsync
-#endif
 
 // Streams
-#ifndef cudaStreamCreate
 #define cudaStreamCreate hipStreamCreate
-#endif
-#ifndef cudaStreamDestroy
 #define cudaStreamDestroy hipStreamDestroy
-#endif
-#ifndef cudaStreamSynchronize
 #define cudaStreamSynchronize hipStreamSynchronize
+
 #endif
 
-#endif  // CUDA_GROUND_SEGMENTATION_HIP_COMPAT_HPP_
+#endif  // AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION__CUDA_RUNTIME_COMPAT_HPP_

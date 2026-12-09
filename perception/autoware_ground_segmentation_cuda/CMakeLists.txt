@@ -3,23 +3,28 @@ project(autoware_ground_segmentation_cuda)
 
 find_package(ament_cmake_auto REQUIRED)
 
-option(AUTOWARE_CUDA_USE_HIP "Build with HIP for AMD GPUs even if CUDA is found" OFF)
-if(NOT AUTOWARE_CUDA_USE_HIP)
+option(AUTOWARE_HIP "Build with HIP for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
   find_package(CUDA)
 endif()
 
+# cspell: ignore rocm, hipcub
 if(NOT CUDA_FOUND)
   find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
   find_package(hipcub CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
   if(NOT hip_FOUND OR NOT hipcub_FOUND)
-    if(AUTOWARE_CUDA_USE_HIP)
-      message(FATAL_ERROR "AUTOWARE_CUDA_USE_HIP is ON, but HIP or hipCUB is not found. "
+    if(AUTOWARE_HIP)
+      message(FATAL_ERROR "AUTOWARE_HIP is ON, but HIP or hipCUB is not found. "
         "Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
     endif()
     message(WARNING "cuda was not found, so the autoware_ground_segmentation_cuda package will not be built.")
     return()
   endif()
-  message(STATUS "cuda was not found, building autoware_ground_segmentation_cuda with HIP ${hip_VERSION}")
+  if(AUTOWARE_HIP)
+    message(STATUS "AUTOWARE_HIP is ON, building autoware_ground_segmentation_cuda with HIP ${hip_VERSION}")
+  else()
+    message(STATUS "cuda was not found, building autoware_ground_segmentation_cuda with HIP ${hip_VERSION}")
+  endif()
   enable_language(HIP)
   set(USE_HIP TRUE)
   # find_package(CUDA) on a machine without CUDA leaves this pointing at a NOTFOUND result.
@@ -45,17 +50,14 @@ if(BUILD_TESTING)
 endif()
 
 if(USE_HIP)
-  # hip/include holds cub/cub.cuh mapped to hipCUB and a header, force-included into every
-  # source, that maps the CUDA runtime names used here to HIP.
+  # include/autoware/cuda_scan_ground_segmentation/cuda_runtime_compat.hpp maps the CUDA runtime
+  # names and CUB to HIP and hipCUB. hipCUB comes in as include directories only, so its device
+  # compile options never reach host-compiled consumers.
   get_target_property(hipcub_INCLUDE_DIRS hip::hipcub INTERFACE_INCLUDE_DIRECTORIES)
   include_directories(
     include
-    ${CMAKE_CURRENT_SOURCE_DIR}/hip/include
     SYSTEM
     ${hipcub_INCLUDE_DIRS}
-  )
-  add_compile_options(
-    "$<$<COMPILE_LANGUAGE:HIP>:-include;${CMAKE_CURRENT_SOURCE_DIR}/hip/include/cuda_ground_segmentation_hip_compat.hpp>"
   )
 else()
   include_directories(

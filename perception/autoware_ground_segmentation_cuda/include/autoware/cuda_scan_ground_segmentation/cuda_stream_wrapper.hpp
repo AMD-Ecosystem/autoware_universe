@@ -15,9 +15,13 @@
 #ifndef AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION__CUDA_STREAM_WRAPPER_HPP_
 #define AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION__CUDA_STREAM_WRAPPER_HPP_
 
+#include "autoware/cuda_scan_ground_segmentation/cuda_runtime_compat.hpp"
+
 #include <autoware/cuda_utils/cuda_check_error.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cuda_runtime_api.h>
+#endif
 
 #include <memory>
 #include <utility>

@@ -15,14 +15,17 @@
 #ifndef AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION_CUDA_UTILITIES_HPP_
 #define AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION_CUDA_UTILITIES_HPP_
 
+#include "autoware/cuda_scan_ground_segmentation/cuda_runtime_compat.hpp"
 #include "cuda_common.hpp"
 #include "cuda_mempool_wrapper.hpp"
 #include "cuda_stream_wrapper.hpp"
 #include "device_vector.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cub/cub.cuh>
 
 #include <cuda_runtime.h>
+#endif
 
 namespace autoware::cuda
 {

@@ -15,9 +15,13 @@
 #ifndef AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION__CUDA_COMMON_HPP_
 #define AUTOWARE__CUDA_SCAN_GROUND_SEGMENTATION__CUDA_COMMON_HPP_
 
+#include "autoware/cuda_scan_ground_segmentation/cuda_runtime_compat.hpp"
+
 #include <autoware/cuda_utils/cuda_check_error.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cuda_runtime.h>
+#endif
 
 #ifndef CUDA_HOSTDEV
 #define CUDA_HOSTDEV __forceinline__ __host__ __device__

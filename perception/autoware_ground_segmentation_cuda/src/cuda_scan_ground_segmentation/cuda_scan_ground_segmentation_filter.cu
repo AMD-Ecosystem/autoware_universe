@@ -12,11 +12,14 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include "autoware/cuda_scan_ground_segmentation/cuda_runtime_compat.hpp"
 #include "autoware/cuda_scan_ground_segmentation/cuda_scan_ground_segmentation_filter.hpp"
 
 #include <autoware/cuda_scan_ground_segmentation/cuda_common.hpp>
 #include <autoware/cuda_scan_ground_segmentation/cuda_utility.cuh>
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cub/cub.cuh>
+#endif
 
 #include <sensor_msgs/msg/point_field.hpp>
 
