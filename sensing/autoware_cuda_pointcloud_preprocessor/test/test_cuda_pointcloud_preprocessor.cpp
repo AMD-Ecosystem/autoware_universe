@@ -13,6 +13,7 @@
 // limitations under the License.
 
 #include "autoware/cuda_pointcloud_preprocessor/cuda_pointcloud_preprocessor.hpp"
+#include "autoware/cuda_pointcloud_preprocessor/cuda_runtime_compat.hpp"
 #include "autoware/cuda_pointcloud_preprocessor/point_types.hpp"
 #include "autoware/cuda_pointcloud_preprocessor/queue_bounds.hpp"
 
@@ -25,7 +26,9 @@
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <sensor_msgs/msg/point_field.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cuda_runtime.h>
+#endif
 #include <gtest/gtest.h>
 
 #include <cmath>

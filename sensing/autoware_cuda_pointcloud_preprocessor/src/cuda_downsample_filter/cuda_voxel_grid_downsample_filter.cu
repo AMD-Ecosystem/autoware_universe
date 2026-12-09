@@ -14,9 +14,12 @@
 
 #include "autoware/cuda_pointcloud_preprocessor/cuda_downsample_filter/cuda_voxel_grid_downsample_filter.hpp"
 #include "autoware/cuda_pointcloud_preprocessor/cuda_downsample_filter/thrust_custom_allocator.hpp"
+#include "autoware/cuda_pointcloud_preprocessor/cuda_runtime_compat.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cub/device/device_radix_sort.cuh>
 #include <cub/device/device_run_length_encode.cuh>
+#endif
 
 #include <sensor_msgs/msg/point_field.hpp>
 

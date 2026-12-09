@@ -13,11 +13,14 @@
 // limitations under the License.
 
 #include "autoware/cuda_pointcloud_preprocessor/cuda_outlier_filter/cuda_polar_voxel_outlier_filter.hpp"
+#include "autoware/cuda_pointcloud_preprocessor/cuda_runtime_compat.hpp"
 #include "autoware/cuda_utils/cuda_check_error.hpp"
 #include "autoware/cuda_utils/cuda_memory_pool.hpp"
 #include "autoware/cuda_utils/cuda_unique_ptr.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cub/cub.cuh>
+#endif
 #include <cuda/functional>    // for cuda::proclaim_return_type
 #include <cuda/std/optional>  // for cuda::std::optional
 #include <cuda_blackboard/cuda_pointcloud2.hpp>

@@ -15,9 +15,12 @@
 #ifndef AUTOWARE__CUDA_POINTCLOUD_PREPROCESSOR__CUDA_DOWNSAMPLE_FILTER__THRUST_CUSTOM_ALLOCATOR_HPP_
 #define AUTOWARE__CUDA_POINTCLOUD_PREPROCESSOR__CUDA_DOWNSAMPLE_FILTER__THRUST_CUSTOM_ALLOCATOR_HPP_
 
+#include "autoware/cuda_pointcloud_preprocessor/cuda_runtime_compat.hpp"
 #include "autoware/cuda_utils/cuda_check_error.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cuda_runtime.h>
+#endif
 #include <thrust/device_malloc_allocator.h>
 
 #include <sstream>

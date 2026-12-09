@@ -20,6 +20,7 @@
 
 #include "autoware/cuda_pointcloud_preprocessor/cuda_concatenate_data/cuda_combine_cloud_handler.hpp"
 #include "autoware/cuda_pointcloud_preprocessor/cuda_concatenate_data/cuda_combine_cloud_handler_kernel.hpp"
+#include "autoware/cuda_pointcloud_preprocessor/cuda_runtime_compat.hpp"
 #include "autoware/pointcloud_preprocessor/concatenate_data/collector_info.hpp"
 
 #include <autoware/cuda_utils/cuda_gtest_utils.hpp>
@@ -32,7 +33,9 @@
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <sensor_msgs/msg/point_field.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cuda_runtime.h>
+#endif
 #include <gtest/gtest.h>
 
 #include <algorithm>

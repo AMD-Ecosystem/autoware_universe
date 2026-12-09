@@ -14,6 +14,7 @@
 
 #include "autoware/cuda_pointcloud_preprocessor/common_kernels.hpp"
 #include "autoware/cuda_pointcloud_preprocessor/cuda_pointcloud_preprocessor.hpp"
+#include "autoware/cuda_pointcloud_preprocessor/cuda_runtime_compat.hpp"
 #include "autoware/cuda_pointcloud_preprocessor/outlier_kernels.hpp"
 #include "autoware/cuda_pointcloud_preprocessor/point_types.hpp"
 #include "autoware/cuda_pointcloud_preprocessor/types.hpp"
@@ -25,11 +26,15 @@
 #include <autoware/cuda_utils/cuda_check_error.hpp>
 #include <autoware/point_types/memory.hpp>
 #include <autoware/point_types/types.hpp>
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cub/cub.cuh>
+#endif
 
 #include <sensor_msgs/msg/point_field.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
 #include <cuda_runtime.h>
+#endif
 #include <tf2/utils.h>
 #include <thrust/iterator/transform_iterator.h>
 

@@ -19,14 +19,14 @@ A detailed description of each filter's algorithm is available in the following 
 
 ## AMD GPUs (ROCm)
 
-When CUDA is not found, the package builds with HIP on ROCm instead, with hipCUB for CUB, rocThrust for Thrust and libhipcxx for libcu++. The sources need no HIP-specific code: `hip/include` maps the CUB headers to hipCUB, and a header force-included on ROCm builds maps the CUDA runtime names to HIP. `autoware_cuda_utils` and `cuda_blackboard` must be built for ROCm as well.
+When CUDA is not found, the package builds with HIP on ROCm instead, with hipCUB for CUB, rocThrust for Thrust and libhipcxx for libcu++. `autoware/cuda_pointcloud_preprocessor/cuda_runtime_compat.hpp`, which the sources include, maps the CUDA runtime names, CUB and Thrust's CUDA execution policies to HIP on ROCm builds and is empty with CUDA. `autoware_cuda_utils` and `cuda_blackboard` must be built for ROCm as well.
 
 ```bash
 colcon build --packages-up-to autoware_cuda_pointcloud_preprocessor \
   --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
 ```
 
-Pass `-DAUTOWARE_CUDA_USE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`. `CMAKE_HIP_ARCHITECTURES` is the GPU target (`gfx942` for MI300, `gfx1100` for Radeon RX 7900); without it CMake builds for the GPUs it detects.
+Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`. `CMAKE_HIP_ARCHITECTURES` is the GPU target (`gfx942` for MI300, `gfx1100` for Radeon RX 7900); without it CMake builds for the GPUs it detects.
 
 ## (Optional) Future extensions / Unimplemented parts
 

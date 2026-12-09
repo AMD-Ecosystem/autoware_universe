@@ -3,8 +3,8 @@ project(autoware_cuda_pointcloud_preprocessor)
 
 find_package(ament_cmake_auto REQUIRED)
 
-option(AUTOWARE_CUDA_USE_HIP "Build with HIP for AMD GPUs even if CUDA is found" OFF)
-if(NOT AUTOWARE_CUDA_USE_HIP)
+option(AUTOWARE_HIP "Build with HIP for AMD GPUs even if CUDA is found" OFF)
+if(NOT AUTOWARE_HIP)
   find_package(CUDA)
 endif()
 
@@ -12,19 +12,24 @@ if("$ENV{ENABLE_AGNOCAST}")
   find_package(agnocastlib)
 endif()
 
+# cspell: ignore rocm, hipcub, libhipcxx
 if(NOT CUDA_FOUND)
   find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
   find_package(hipcub CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
   find_package(libhipcxx CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
   if(NOT hip_FOUND OR NOT hipcub_FOUND OR NOT libhipcxx_FOUND)
-    if(AUTOWARE_CUDA_USE_HIP)
-      message(FATAL_ERROR "AUTOWARE_CUDA_USE_HIP is ON, but HIP, hipCUB or libhipcxx is not found. "
+    if(AUTOWARE_HIP)
+      message(FATAL_ERROR "AUTOWARE_HIP is ON, but HIP, hipCUB or libhipcxx is not found. "
         "Add the ROCm prefix to CMAKE_PREFIX_PATH or set ROCM_PATH.")
     endif()
     message(WARNING "cuda was not found, so the autoware_cuda_pointcloud_preprocessor package will not be built.")
     return()
   endif()
-  message(STATUS "cuda was not found, building autoware_cuda_pointcloud_preprocessor with HIP ${hip_VERSION}")
+  if(AUTOWARE_HIP)
+    message(STATUS "AUTOWARE_HIP is ON, building autoware_cuda_pointcloud_preprocessor with HIP ${hip_VERSION}")
+  else()
+    message(STATUS "cuda was not found, building autoware_cuda_pointcloud_preprocessor with HIP ${hip_VERSION}")
+  endif()
   enable_language(HIP)
   set(USE_HIP TRUE)
   # find_package(CUDA) on a machine without CUDA leaves these pointing at NOTFOUND results.
@@ -63,18 +68,14 @@ if(BUILD_TESTING)
 endif()
 
 if(USE_HIP)
-  # hip/include holds the CUB headers mapped to hipCUB and a header, force-included into every
-  # HIP source, that maps the CUDA runtime names used here to HIP. The sources that see libcu++
-  # and Thrust types compile as HIP, so those headers get the same definitions in every source.
+  # include/autoware/cuda_pointcloud_preprocessor/cuda_runtime_compat.hpp maps the CUDA runtime
+  # names, CUB and Thrust policies to HIP, hipCUB and rocThrust. The sources that see libcu++ and
+  # Thrust types compile as HIP, so those headers get the same definitions in every source.
   get_target_property(hipcub_INCLUDE_DIRS hip::hipcub INTERFACE_INCLUDE_DIRECTORIES)
   include_directories(
     include
-    ${CMAKE_CURRENT_SOURCE_DIR}/hip/include
     SYSTEM
     ${hipcub_INCLUDE_DIRS}
-  )
-  add_compile_options(
-    "$<$<COMPILE_LANGUAGE:HIP>:-include;${CMAKE_CURRENT_SOURCE_DIR}/hip/include/cuda_pointcloud_preprocessor_hip_compat.hpp>"
   )
 else()
   include_directories(
