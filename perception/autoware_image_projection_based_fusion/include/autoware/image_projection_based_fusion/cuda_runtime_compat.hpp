@@ -16,6 +16,7 @@
 #define AUTOWARE__IMAGE_PROJECTION_BASED_FUSION__CUDA_RUNTIME_COMPAT_HPP_
 
 // Maps the CUDA runtime names used by this package to HIP when building for AMD GPUs.
+// With CUDA it is empty: the sources include the CUDA headers themselves.
 
 #if defined(__HIP_PLATFORM_AMD__)
 
@@ -36,10 +37,6 @@
 #define cudaMemcpy hipMemcpy
 #define cudaMemcpyAsync hipMemcpyAsync
 #define cudaMemsetAsync hipMemsetAsync
-
-#else
-
-#include <cuda_runtime.h>
 
 #endif
 

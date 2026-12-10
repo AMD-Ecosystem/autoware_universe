@@ -17,6 +17,11 @@
 
 #include "autoware/image_projection_based_fusion/cuda_runtime_compat.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda.h>
+#include <cuda_runtime_api.h>
+#endif
+
 namespace autoware::image_projection_based_fusion
 {
 cudaError_t generateVoxels_random_launch(
