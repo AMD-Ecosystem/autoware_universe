@@ -18,6 +18,10 @@
 #include "autoware/lidar_centerpoint/centerpoint_config.hpp"
 #include "autoware/lidar_centerpoint/cuda_runtime_compat.hpp"
 #include "autoware/lidar_centerpoint/preprocess/point_type.hpp"
+#if !defined(__HIP_PLATFORM_AMD__)
+#include "cuda.h"
+#include "cuda_runtime_api.h"
+#endif
 
 namespace autoware::lidar_centerpoint
 {

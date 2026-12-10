@@ -16,8 +16,13 @@
 #define AUTOWARE__LIDAR_CENTERPOINT__POSTPROCESS__POSTPROCESS_KERNEL_HPP_
 
 #include "autoware/lidar_centerpoint/centerpoint_config.hpp"
+#include "autoware/lidar_centerpoint/cuda_runtime_compat.hpp"
 #include "autoware/lidar_centerpoint/cuda_utils.hpp"
 #include "autoware/lidar_centerpoint/utils.hpp"
+#if !defined(__HIP_PLATFORM_AMD__)
+#include "cuda.h"
+#include "cuda_runtime_api.h"
+#endif
 
 #include <vector>
 

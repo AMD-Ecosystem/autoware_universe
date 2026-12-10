@@ -17,6 +17,11 @@
 
 #include "autoware/lidar_centerpoint/cuda_runtime_compat.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include "cuda.h"
+#include "cuda_runtime_api.h"
+#endif
+
 namespace autoware::lidar_centerpoint
 {
 cudaError_t scatterFeatures_launch(
