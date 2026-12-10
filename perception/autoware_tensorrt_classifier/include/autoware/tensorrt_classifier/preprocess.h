@@ -17,6 +17,14 @@
 
 #include "autoware/tensorrt_classifier/cuda_runtime_compat.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cublas_v2.h>
+#include <cuda.h>
+#include <cuda_runtime.h>
+#include <cuda_runtime_api.h>
+#include <curand.h>
+#endif
+
 typedef struct _roi
 {
   int x;
