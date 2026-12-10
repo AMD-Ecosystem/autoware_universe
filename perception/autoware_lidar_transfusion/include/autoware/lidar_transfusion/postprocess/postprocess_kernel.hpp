@@ -19,6 +19,11 @@
 #include "autoware/lidar_transfusion/transfusion_config.hpp"
 #include "autoware/lidar_transfusion/utils.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda.h>
+#include <cuda_runtime_api.h>
+#endif
+
 #include <vector>
 
 namespace autoware::lidar_transfusion

@@ -31,9 +31,14 @@
 #ifndef AUTOWARE__LIDAR_TRANSFUSION__PREPROCESS__PREPROCESS_KERNEL_HPP_
 #define AUTOWARE__LIDAR_TRANSFUSION__PREPROCESS__PREPROCESS_KERNEL_HPP_
 
+#include "autoware/lidar_transfusion/cuda_runtime_compat.hpp"
 #include "autoware/lidar_transfusion/cuda_utils.hpp"
 #include "autoware/lidar_transfusion/transfusion_config.hpp"
 #include "autoware/lidar_transfusion/utils.hpp"
+
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_runtime_api.h>
+#endif
 
 namespace autoware::lidar_transfusion
 {

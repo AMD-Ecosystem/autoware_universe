@@ -44,6 +44,10 @@
 
 #include "autoware/lidar_transfusion/cuda_runtime_compat.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_runtime_api.h>
+#endif
+
 #include <memory>
 #include <sstream>
 #include <stdexcept>
