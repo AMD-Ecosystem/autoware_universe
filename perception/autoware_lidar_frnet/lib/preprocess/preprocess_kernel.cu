@@ -12,11 +12,19 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include "autoware/lidar_frnet/cuda_runtime_compat.hpp"
 #include "autoware/lidar_frnet/preprocess_kernel.hpp"
 #include "autoware/lidar_frnet/utils.hpp"
 
 #include <autoware/cuda_utils/cuda_check_error.hpp>
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cub/device/device_radix_sort.cuh>
+#endif
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_fp16.h>
+#include <cuda_runtime.h>
+#endif
 #include <thrust/binary_search.h>
 #include <thrust/device_vector.h>
 #include <thrust/execution_policy.h>

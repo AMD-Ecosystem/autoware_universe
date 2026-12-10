@@ -19,6 +19,10 @@
 #include "autoware/lidar_frnet/point_type.hpp"
 #include "autoware/lidar_frnet/utils.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_runtime_api.h>
+#endif
+
 #include <cstdint>
 
 namespace autoware::lidar_frnet

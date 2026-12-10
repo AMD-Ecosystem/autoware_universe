@@ -17,6 +17,7 @@
 
 // Maps the CUDA runtime names, half type, CUB and Thrust policies used by this package to HIP when
 // building for AMD GPUs.
+// With CUDA it is empty: the sources include the CUDA headers themselves.
 
 #if defined(__HIP_PLATFORM_AMD__)
 
@@ -55,15 +56,6 @@ namespace cuda = ::thrust::hip;
 // Streams and events
 #define cudaStreamCreate hipStreamCreate
 #define cudaStreamSynchronize hipStreamSynchronize
-
-#else
-
-#include <cuda_fp16.h>
-#include <cuda_runtime.h>
-
-#if defined(__CUDACC__)
-#include <cub/device/device_radix_sort.cuh>
-#endif
 
 #endif
 
