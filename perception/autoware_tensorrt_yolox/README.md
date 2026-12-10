@@ -8,7 +8,7 @@ Additionally, the package also supports traffic light detection by switching onn
 
 ## AMD GPUs (ROCm)
 
-When CUDA is not found, the package builds with HIP on ROCm instead: its image preprocessing kernels compile with HIP, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+When CUDA is not found, the package builds with HIP on ROCm instead: its image preprocessing kernels compile with HIP, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. Models with the `EfficientNMS_TRT` plugin, such as the sample `yolox-tiny.onnx`, do not run: MIGraphX cannot parse that operator. `yolox-sPlus-opt-pseudoV2-T4-960x960-T4-seg16cls.onnx` and `yolox_s_car_ped_tl_detector_960_960_batch_1.onnx` run. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
 
 ```bash
 colcon build --packages-up-to autoware_tensorrt_yolox \
