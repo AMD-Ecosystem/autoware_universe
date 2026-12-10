@@ -17,6 +17,7 @@
 
 // Maps the CUDA runtime names and half type used by this package to HIP when building for AMD
 // GPUs.
+// With CUDA it is empty: the sources include the CUDA headers themselves.
 
 #if defined(__HIP_PLATFORM_AMD__)
 
@@ -54,11 +55,6 @@
 #define cudaEventDestroy hipEventDestroy
 #define cudaEventRecord hipEventRecord
 #define cudaEventElapsedTime hipEventElapsedTime
-
-#else
-
-#include <cuda_fp16.h>
-#include <cuda_runtime.h>
 
 #endif
 

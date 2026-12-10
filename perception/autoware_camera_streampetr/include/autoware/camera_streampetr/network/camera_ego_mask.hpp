@@ -17,6 +17,10 @@
 
 #include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_runtime_api.h>
+#endif
+
 #include <array>
 #include <cstdint>
 #include <optional>

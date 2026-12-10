@@ -20,6 +20,11 @@
 
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda.h>
+#include <cuda_runtime_api.h>
+#endif
+
 #include <vector>
 
 namespace autoware::camera_streampetr

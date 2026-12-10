@@ -15,6 +15,8 @@
 #ifndef AUTOWARE__CAMERA_STREAMPETR__NETWORK__NETWORK_HPP_
 #define AUTOWARE__CAMERA_STREAMPETR__NETWORK__NETWORK_HPP_
 
+#include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
+
 #include <rclcpp/rclcpp.hpp>
 
 #include <autoware_perception_msgs/msg/detected_objects.hpp>
@@ -35,6 +37,10 @@
 #include "autoware/camera_streampetr/network/memory.cuh"
 
 #include <NvInferRuntime.h>
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_fp16.h>
+#include <cuda_runtime_api.h>
+#endif
 
 #include <chrono>
 #include <filesystem>

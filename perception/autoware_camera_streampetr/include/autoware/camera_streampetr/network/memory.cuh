@@ -32,6 +32,10 @@
 #include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
 
 #include <NvInferRuntime.h>
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_fp16.h>
+#include <cuda_runtime_api.h>
+#endif
 
 struct Memory
 {

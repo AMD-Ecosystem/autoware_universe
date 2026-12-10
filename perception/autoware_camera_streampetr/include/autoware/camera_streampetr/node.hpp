@@ -15,6 +15,7 @@
 #ifndef AUTOWARE__CAMERA_STREAMPETR__NODE_HPP_
 #define AUTOWARE__CAMERA_STREAMPETR__NODE_HPP_
 
+#include "autoware/camera_streampetr/cuda_runtime_compat.hpp"
 #include "autoware/camera_streampetr/network/camera_data_store.hpp"
 #include "autoware/camera_streampetr/network/network.hpp"
 
@@ -36,6 +37,10 @@
 #include <tf2_msgs/msg/tf_message.hpp>
 
 #include <NvInferRuntime.h>
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_fp16.h>
+#include <cuda_runtime_api.h>
+#endif
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/static_transform_broadcaster.h>
 #include <tf2_ros/transform_listener.h>

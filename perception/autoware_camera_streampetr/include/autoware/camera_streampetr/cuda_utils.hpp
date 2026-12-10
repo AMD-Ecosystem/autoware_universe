@@ -49,6 +49,9 @@
 #include <autoware/cuda_utils/cuda_utils.hpp>
 
 #include <NvInferRuntime.h>
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_runtime_api.h>
+#endif
 
 #include <algorithm>
 #include <filesystem>
