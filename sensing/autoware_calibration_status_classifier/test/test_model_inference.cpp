@@ -12,15 +12,18 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
+#include "autoware/calibration_status_classifier/cuda_runtime_compat.hpp"
 #include "data_utils.hpp"
 
 #include <ament_index_cpp/get_package_share_directory.hpp>
-#include <autoware/calibration_status_classifier/cuda_runtime_compat.hpp>
 #include <autoware/cuda_utils/cuda_gtest_utils.hpp>
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
 #include <autoware/cuda_utils/cuda_utils.hpp>
 #include <autoware/tensorrt_common/tensorrt_common.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_runtime_api.h>
+#endif
 #include <gtest/gtest.h>
 
 #include <cstring>

@@ -16,6 +16,7 @@
 #define AUTOWARE__CALIBRATION_STATUS_CLASSIFIER__CUDA_RUNTIME_COMPAT_HPP_
 
 // Maps the CUDA runtime names used by this package to HIP when building for AMD GPUs.
+// With CUDA it is empty: the sources include the CUDA headers themselves.
 
 #if defined(__HIP_PLATFORM_AMD__)
 
@@ -41,10 +42,6 @@
 #define cudaStreamCreate hipStreamCreate
 #define cudaStreamDestroy hipStreamDestroy
 #define cudaStreamSynchronize hipStreamSynchronize
-
-#else
-
-#include <cuda_runtime.h>
 
 #endif
 

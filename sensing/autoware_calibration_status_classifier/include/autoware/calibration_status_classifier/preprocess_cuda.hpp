@@ -20,6 +20,10 @@
 
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_runtime_api.h>
+#endif
+
 // cspell:ignoreWords Conrady
 namespace autoware::calibration_status_classifier
 {
