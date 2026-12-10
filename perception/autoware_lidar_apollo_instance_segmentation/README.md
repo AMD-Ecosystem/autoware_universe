@@ -9,14 +9,14 @@ based on CNN based model and obstacle clustering method.
 
 ## AMD GPUs (ROCm)
 
-When CUDA is not found, the package builds on ROCm instead, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+The package has no CUDA detection of its own: it uses the backend `autoware_tensorrt_common` was built with, so with the MIGraphX build of `autoware_tensorrt_common` the model runs on MIGraphX. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
 
 ```bash
 colcon build --packages-up-to autoware_lidar_apollo_instance_segmentation \
   --cmake-args -DCMAKE_PREFIX_PATH=/opt/rocm -DCMAKE_HIP_ARCHITECTURES=gfx942
 ```
 
-Pass `-DAUTOWARE_HIP=ON` to build with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
+`-DAUTOWARE_HIP=ON` and the ROCm prefix are read by `autoware_tensorrt_common` and `autoware_cuda_utils`, which the command above builds. Pass `-DAUTOWARE_HIP=ON` to build them with HIP on a machine that also has CUDA. ROCm or MIGraphX installed outside `/opt/rocm` needs its prefix in `CMAKE_PREFIX_PATH` or `ROCM_PATH`.
 
 ## Inner-workings / Algorithms
 
