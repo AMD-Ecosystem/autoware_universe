@@ -15,12 +15,17 @@
 #ifndef AUTOWARE__DIFFUSION_PLANNER__INFERENCE__SINGLE_STEP_INFERENCE_HPP_
 #define AUTOWARE__DIFFUSION_PLANNER__INFERENCE__SINGLE_STEP_INFERENCE_HPP_
 
+#include "autoware/diffusion_planner/cuda_runtime_compat.hpp"
 #include "autoware/diffusion_planner/inference/inference.hpp"
 #include "autoware/diffusion_planner/inference/utils.hpp"
 #include "autoware/diffusion_planner/preprocessing/preprocessing_utils.hpp"
 
 #include <autoware/cuda_utils/cuda_unique_ptr.hpp>
 #include <autoware/tensorrt_common/tensorrt_common.hpp>
+
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_runtime_api.h>
+#endif
 
 #include <memory>
 #include <string>

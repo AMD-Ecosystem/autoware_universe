@@ -21,6 +21,9 @@
 #include <autoware/tensorrt_common/tensorrt_common.hpp>
 
 #include <NvInfer.h>
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda_runtime_api.h>
+#endif
 
 #include <cstddef>
 #include <cstdint>
