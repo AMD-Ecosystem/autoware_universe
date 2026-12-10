@@ -13,6 +13,7 @@ if("$ENV{ENABLE_AGNOCAST}")
 endif()
 
 # cspell: ignore rocm, hipcub, libhipcxx
+set(USE_HIP FALSE)
 if(NOT CUDA_FOUND)
   find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
   find_package(hipcub CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
