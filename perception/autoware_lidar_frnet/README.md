@@ -6,7 +6,7 @@ The `autoware_lidar_frnet` package is used for 3D semantic segmentation based on
 
 ## AMD GPUs (ROCm)
 
-When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP (hipCUB stands in for CUB), and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils`, `autoware_tensorrt_common` and `cuda_blackboard` must be built for ROCm as well.
+When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP (hipCUB stands in for CUB), against the MIGraphX build of `autoware_tensorrt_common`. The `frnet_ot128` and `frnet_qt128` models do not run on ROCm yet: MIGraphX fails to parse them. `autoware_cuda_utils`, `autoware_tensorrt_common` and `cuda_blackboard` must be built for ROCm as well.
 
 ```bash
 colcon build --packages-up-to autoware_lidar_frnet \
