@@ -6,7 +6,7 @@ The `autoware_camera_streampetr` package is used for 3D object detection based o
 
 ## AMD GPUs (ROCm)
 
-When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP, and the backbone and position embedding models run on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. The node does not run on ROCm yet: the head model's `post_memory_timestamp` output is a double, which the MIGraphX build of `autoware_tensorrt_common` cannot bind. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
 
 ```bash
 colcon build --packages-up-to autoware_camera_streampetr \
