@@ -18,7 +18,7 @@ It is implemented as a ROS 2 component node, making it easy to integrate into Au
 
 ## AMD GPUs (ROCm)
 
-When CUDA is not found, the package builds on ROCm instead, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+When CUDA is not found, the package builds on ROCm instead, against the MIGraphX build of `autoware_tensorrt_common`. The node does not run on ROCm yet: MIGraphX fails to parse the v5.0 `diffusion_planner.onnx`, `diffusion_planner_decoder.onnx` and `diffusion_planner_turn_indicator.onnx` models. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
 
 ```bash
 colcon build --packages-up-to autoware_diffusion_planner \
