@@ -6,7 +6,7 @@ The `autoware_lidar_transfusion` package is used for 3D object detection based o
 
 ## AMD GPUs (ROCm)
 
-When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP (rocThrust stands in for Thrust), and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_tensorrt_common` and `cuda_blackboard` must be built for ROCm as well.
+When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP (rocThrust stands in for Thrust), and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. MIGraphX compiles a program for each new input shape, and the node's input shape follows the voxel count of each frame, so a running node compiles on most frames. `autoware_tensorrt_common` and `cuda_blackboard` must be built for ROCm as well.
 
 ```bash
 colcon build --packages-up-to autoware_lidar_transfusion \
