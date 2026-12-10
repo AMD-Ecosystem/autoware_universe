@@ -17,6 +17,12 @@
 
 #include "autoware/tensorrt_yolox/cuda_runtime_compat.hpp"
 
+#if !defined(__HIP_PLATFORM_AMD__)
+#include <cuda.h>
+#include <cuda_runtime.h>
+#include <cuda_runtime_api.h>
+#endif
+
 namespace autoware
 {
 namespace tensorrt_yolox
