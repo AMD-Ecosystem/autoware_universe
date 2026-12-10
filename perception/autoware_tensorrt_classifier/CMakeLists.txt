@@ -17,6 +17,7 @@ endif()
 find_package(OpenCV REQUIRED)
 
 # cspell: ignore migraphx, rocm
+set(USE_HIP FALSE)
 if(NOT CUDA_FOUND)
   find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
   if(hip_FOUND AND autoware_tensorrt_common_BACKEND STREQUAL "migraphx")
