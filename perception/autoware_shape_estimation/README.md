@@ -6,7 +6,7 @@ This node estimates refined 3D object shapes from point cloud clusters using obj
 
 ## AMD GPUs (ROCm)
 
-When CUDA is not found, the package builds on ROCm instead, and the model runs on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+When CUDA is not found, the package builds on ROCm instead, with the TensorRT shape estimator built against the MIGraphX build of `autoware_tensorrt_common`. Its `pointnet.onnx` model has not been run on MIGraphX. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
 
 ```bash
 colcon build --packages-up-to autoware_shape_estimation \
