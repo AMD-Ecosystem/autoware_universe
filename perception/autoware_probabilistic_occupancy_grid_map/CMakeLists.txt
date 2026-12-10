@@ -12,6 +12,7 @@ find_package(eigen3_cmake_module REQUIRED)
 find_package(Eigen3 REQUIRED)
 find_package(PCL REQUIRED)
 
+set(USE_HIP FALSE)
 if(NOT CUDA_FOUND)
   find_package(hip CONFIG QUIET PATHS $ENV{ROCM_PATH} /opt/rocm)
   if(hip_FOUND)
