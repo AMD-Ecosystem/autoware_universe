@@ -139,7 +139,12 @@ CudaPointcloudPreprocessorNode::CudaPointcloudPreprocessorNode(
 
   // Set CUDA device flags
   // note: Device flags are process-wide
+#if !defined(__HIP_PLATFORM_AMD__)
   CHECK_CUDA_ERROR(cudaSetDeviceFlags(cudaDeviceScheduleBlockingSync));
+#else
+  // On ROCm, setting the flags after another node in the process created a stream makes later
+  // stream waits hang (ROCm/rocm-systems#18141), so HIP keeps its default scheduling.
+#endif
 
   // Parameters
   base_frame_ = declare_parameter<std::string>("base_frame");

@@ -50,13 +50,11 @@ namespace cuda = ::thrust::hip;
 #define cudaMemAllocationTypePinned hipMemAllocationTypePinned
 #define cudaMemLocationTypeDevice hipMemLocationTypeDevice
 #define cudaMemPoolAttrReleaseThreshold hipMemPoolAttrReleaseThreshold
-#define cudaDeviceScheduleBlockingSync hipDeviceScheduleBlockingSync
 #define cudaDevAttrMultiProcessorCount hipDeviceAttributeMultiprocessorCount
 
 // Errors and devices
 #define cudaGetLastError hipGetLastError
 #define cudaGetDevice hipGetDevice
-#define cudaSetDeviceFlags hipSetDeviceFlags
 #define cudaDeviceGetAttribute hipDeviceGetAttribute
 
 // Memory
