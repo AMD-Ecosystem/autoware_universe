@@ -6,7 +6,7 @@ The `autoware_camera_streampetr` package is used for 3D object detection based o
 
 ## AMD GPUs (ROCm)
 
-When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP, and the three models run on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. With FP16, MIGraphX keeps the head's sigmoid, softmax and layer normalization operations in FP32. On an MI300X with synthetic camera images and a 0.03 score threshold, the node's detections matched ONNX Runtime on the CPU given the same model inputs: in FP32 the same detections with centers within 1e-4 m, and in FP16 97% of them had a detection of the same class within 0.1 m. Detection quality on recorded camera data has not been measured. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
+When CUDA is not found, the package builds with HIP on ROCm instead: its pre- and post-processing kernels compile with HIP, and the three models run on MIGraphX through the MIGraphX build of `autoware_tensorrt_common`. With FP16, MIGraphX keeps the head's sigmoid and softmax, and the mean, variance and reciprocal square root of its layer normalizations, in FP32; the rest of each layer normalization runs in FP16. On an MI300X with synthetic camera images and a 0.03 score threshold, the node's detections matched ONNX Runtime on the CPU given the same model inputs: in FP32 the same detections with centers within 2e-4 m, and in FP16 97% of them had a detection of the same class within 0.1 m. Detection quality on recorded camera data has not been measured. `autoware_cuda_utils` and `autoware_tensorrt_common` must be built for ROCm as well.
 
 ```bash
 colcon build --packages-up-to autoware_camera_streampetr \
