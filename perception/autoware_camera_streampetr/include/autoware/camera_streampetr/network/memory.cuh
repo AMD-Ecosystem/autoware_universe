@@ -55,6 +55,7 @@ struct Memory
     pre_len = pre_length;
     mem_stream = stream;
     cudaMallocAsync(&mem_buf, sizeof(float) * mem_len, mem_stream);
+    cudaMemsetAsync(mem_buf, 0, sizeof(float) * mem_len, mem_stream);
   }
 
   void step_reset();

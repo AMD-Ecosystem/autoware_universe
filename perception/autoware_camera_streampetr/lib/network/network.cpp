@@ -193,6 +193,12 @@ void StreamPetrNetwork::initialize_memory_and_profiling()
   mem_.init(stream_, config_.pre_memory_length, config_.post_memory_length);
   mem_.pre_buf = static_cast<float *>(pts_head_->bindings["pre_memory_timestamp"]->ptr);
   mem_.post_buf = static_cast<float *>(pts_head_->bindings["post_memory_timestamp"]->ptr);
+  // The first inference reads the memory inputs before any inference has written them, and
+  // cudaMalloc does not zero what it allocates.
+  pts_head_->bindings["pre_memory_embedding"]->initialize_to_zeros(stream_);
+  pts_head_->bindings["pre_memory_reference_point"]->initialize_to_zeros(stream_);
+  pts_head_->bindings["pre_memory_egopose"]->initialize_to_zeros(stream_);
+  pts_head_->bindings["pre_memory_velo"]->initialize_to_zeros(stream_);
 
   // events for measurement - pass profiler to Duration objects
   dur_backbone_ = std::make_unique<Duration>("backbone", profiler_);
