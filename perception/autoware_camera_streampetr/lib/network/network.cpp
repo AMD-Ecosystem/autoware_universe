@@ -141,9 +141,8 @@ void StreamPetrNetwork::initialize_networks()
     config_.onnx_position_embedding_path, config_.trt_precision,
     config_.engine_position_embedding_path, config_.workspace_size);
 #ifdef AUTOWARE_TENSORRT_COMMON_MIGRAPHX
-  // MIGraphX has no network to edit layer by layer; it keeps these operations in FP32 instead,
-  // with the layer norms (reduce_mean, sqdiff, rsqrt), whose FP16 variance spoils the head.
-  pts_head_config.fp16_excluded_ops = {"sigmoid", "softmax", "reduce_mean", "sqdiff", "rsqrt"};
+  // MIGraphX has no network to edit layer by layer; it keeps these operations in FP32 instead.
+  pts_head_config.fp16_excluded_ops = {"sigmoid", "softmax"};
 #endif
 
   // Initialize TrtCommon instances
